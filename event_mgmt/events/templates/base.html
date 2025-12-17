@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EventHub</title>
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-left"><h2>🎉 EventHub</h2></div>
+  <div class="nav-right">
+    <a href="/">Home</a>
+    <a href="/add/">Add Event</a>
+    <a href="/report/">Report</a>
+    <a href="/logout/">Logout</a>
+    <button id="themeBtn" onclick="toggleTheme()">🌙</button>
+  </div>
+</nav>
+<div class="category-bar">
+  <a href="?">All</a>
+  <a href="?category=social">Social</a>
+  <a href="?category=educational">Educational</a>
+  <a href="?category=cultural">Cultural</a>
+  <a href="?category=sports">Sports</a>
+</div>
+<main>{% block content %}{% endblock %}</main>
+<script src="/static/js/script.js"></script>
+</body>
+</html>

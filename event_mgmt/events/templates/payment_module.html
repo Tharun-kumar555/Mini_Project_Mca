@@ -1,0 +1,538 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payment Module | EventHub</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <script src="{% static 'js/script.js' %}"></script>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #9f9473ff 0, #798ad1ff 45%, #be83b5ff 100%);
+      color: #e5e7eb;
+      transition: background 0.4s ease, color 0.4s ease;
+    }
+
+    body.dark {
+      background: radial-gradient(circle at top, #020617 0, #020617 45%, #020617 100%);
+      color: #e5e7eb;
+    }
+
+    /* ===== Navbar (same as home.html) ===== */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: linear-gradient(90deg, rgba(15,23,42,0.95), rgba(37,99,235,0.98));
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(148,163,184,0.45);
+      box-shadow: 0 16px 46px rgba(15,23,42,0.9);
+    }
+
+    .nav-container {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 12px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: #e5e7eb;
+      font-weight: 700;
+      font-size: 22px;
+      letter-spacing: -0.04em;
+    }
+
+    .nav-brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 30% 0, #facc15, #f97316);
+      color: #020617;
+      font-size: 20px;
+      box-shadow: 0 10px 22px rgba(15,23,42,0.9);
+    }
+
+    .nav-center {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-center a {
+      color: #e5e7eb;
+      text-decoration: none;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 500;
+      transition: background 0.2s ease, transform 0.1s ease, color 0.2s ease;
+    }
+
+    .nav-center a:hover {
+      background: rgba(148,163,184,0.18);
+      transform: translateY(-1px);
+    }
+
+    .nav-center a.active {
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      color: #f9fafb;
+      box-shadow: 0 10px 26px rgba(79,70,229,0.85);
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .profile-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease;
+    }
+
+    .profile-link:hover {
+      transform: scale(1.05);
+    }
+
+    .profile-pic {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      border: 2px solid rgba(248,250,252,0.9);
+      object-fit: cover;
+      box-shadow: 0 6px 18px rgba(15,23,42,0.95);
+    }
+
+    #themeBtn,
+    .logout-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.7);
+      background: rgba(15,23,42,0.9);
+      color: #e5e7eb;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 18px;
+      text-decoration: none;
+      transition: background 0.2s ease, transform 0.1s ease, box-shadow 0.2s ease;
+    }
+
+    #themeBtn:hover,
+    .logout-btn:hover {
+      background: rgba(55,65,81,0.95);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 18px rgba(255, 255, 255, 0.9);
+    }
+
+    @media (max-width: 900px) {
+      .nav-container { padding: 10px 16px; }
+      .nav-center { gap: 4px; }
+      .nav-center a { font-size: 13px; padding: 6px 10px; }
+    }
+
+    @media (max-width: 640px) {
+      .nav-center { display: none; }
+    }
+
+    /* ===== Page Header (similar to hero tone) ===== */
+    .page-header {
+      padding: 32px 16px 24px;
+      text-align: center;
+    }
+
+    .page-header-content {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    .page-title {
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: -0.05em;
+      color: #f9fafb;
+      margin-bottom: 6px;
+    }
+
+    .page-subtitle {
+      font-size: 14px;
+      color: #9ca3af;
+    }
+
+    /* ===== Main Content (match home main-content) ===== */
+    .main-content {
+      max-width: 1120px;
+      margin: 20px auto 32px;
+      padding: 0 16px 8px;
+    }
+
+    .content-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      gap: 10px;
+    }
+
+    .content-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: #f9fafb;
+      letter-spacing: -0.04em;
+    }
+
+    .payment-count {
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.9);
+      border: 1px solid rgba(148,163,184,0.65);
+      font-size: 12px;
+      color: #d1d5db;
+      font-weight: 600;
+    }
+
+    /* ===== Payment Cards Grid (styled like dark event cards) ===== */
+    .payment-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 40px 26px;
+    }
+
+    @media (max-width: 1024px) {
+      .payment-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .payment-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .payment-card {
+      border-radius: 18px;
+      background: rgba(15,23,42,0.98);
+      border: 1px solid rgba(55,65,81,0.9);
+      box-shadow: 0 22px 60px rgba(15,23,42,0.96);
+      padding: 16px 16px 14px;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.20s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+    }
+
+    .payment-card:hover {
+      transform: translateY(-6px);
+      background:rgba(65, 65, 65, 0.95);
+      border-color: rgba(255, 255, 255, 0.95);
+      box-shadow: 0px 5px 30px 15px rgba(255, 255, 255, 0.99);
+    }
+
+    .payment-card-header {
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(55,65,81,0.95);
+      margin-bottom: 12px;
+      position: relative;
+      min-height: 72px;
+    }
+
+    .payment-status {
+      position: absolute;
+      top: 8px;
+      right: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #ecfdf5;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      box-shadow: 0 2px 8px rgba(22,163,74,0.45);
+    }
+
+    .payment-card-title {
+      font-size: 17px;
+      font-weight: 600;
+      color: #f9fafb;
+      margin-bottom: 4px;
+      padding-right: 90px;
+    }
+
+    .payment-amount {
+      font-size: 20px;
+      font-weight: 700;
+      color: #bef264;
+      margin-bottom: 2px;
+    }
+
+    .payment-date {
+      font-size: 12px;
+      color: #9ca3af;
+    }
+
+    .payment-card-body {
+      padding-top: 10px;
+      font-size: 13px;
+    }
+
+    .payment-details {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .payment-detail-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(15,23,42,0.9);
+      border: 1px solid rgba(55,65,81,0.9);
+    }
+
+    .detail-label {
+      font-weight: 600;
+      color: #9ca3af;
+      font-size: 12px;
+    }
+
+    .detail-value {
+      color: #e5e7eb;
+      font-weight: 500;
+      font-size: 12px;
+    }
+
+    .transaction-box {
+      background: rgba(30,64,175,0.2);
+      padding: 10px 12px;
+      border-radius: 10px;
+      border-left: 3px solid #60a5fa;
+      margin-bottom: 14px;
+    }
+
+    .transaction-box strong {
+      color: #bfdbfe;
+      font-size: 11px;
+      display: block;
+      margin-bottom: 4px;
+      letter-spacing: 0.08em;
+    }
+
+    .transaction-id {
+      color: #e0f2fe;
+      font-size: 15px;
+      font-weight: 700;
+      font-family: monospace;
+      word-break: break-all;
+    }
+
+    .btn-download {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      color: #f9fafb;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 12px 28px rgba(79,70,229,0.8);
+      transition: background 0.2s ease, transform 0.1s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-download:hover {
+      background: linear-gradient(135deg, #4338ca, #4f46e5);
+      transform: translateY(-1px);
+    }
+
+    /* ===== Empty State (same tone as home) ===== */
+    .empty-state {
+      text-align: center;
+      padding: 70px 16px 40px;
+      color: #9ca3af;
+    }
+
+    .empty-state-icon {
+      font-size: 70px;
+      margin-bottom: 14px;
+      opacity: 0.5;
+    }
+
+    .empty-state-title {
+      font-size: 20px;
+      font-weight: 600;
+      color: #e5e7eb;
+      margin-bottom: 6px;
+    }
+
+    .empty-state-text {
+      font-size: 14px;
+      color: #9ca3af;
+      margin-bottom: 18px;
+    }
+
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      color: #f9fafb;
+      padding: 10px 20px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 13px;
+      box-shadow: 0 10px 26px rgba(79,70,229,0.85);
+      transition: background 0.2s ease, transform 0.1s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-back:hover {
+      background: linear-gradient(135deg, #4338ca, #4f46e5);
+      transform: translateY(-1px);
+    }
+
+    @media (max-width: 900px) {
+      .content-header { flex-direction: column; align-items: flex-start; gap: 6px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="{% url 'home' %}" class="nav-brand">
+        <span class="nav-brand-icon">🎉</span>
+        <span>EventHub</span>
+      </a>
+
+      <div class="nav-center">
+        <a href="{% url 'home' %}">Home</a>
+
+        <a href="{% url 'payment_module' %}" class="active">My Registrations</a>
+        <a href="{% url 'report_list' %}">Report</a>
+      </div>
+
+      <div class="nav-right">
+        <a href="{% url 'user_profile' %}" class="profile-link" title="{{ user.username }}">
+          {% if user.profile.photo %}
+            <img src="{{ user.profile.photo.url }}" alt="Profile" class="profile-pic">
+          {% else %}
+            <img src="https://ui-avatars.com/api/?name={{ user.username }}&size=40&background=4f46e5&color=fff&bold=true" alt="Profile" class="profile-pic">
+          {% endif %}
+        </a>
+        <button id="themeBtn" onclick="toggleTheme()" title="Toggle Dark Mode">🌙</button>
+        <a href="{% url 'logout' %}" class="logout-btn" title="Logout">🚪</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Header -->
+  <section class="page-header">
+    <div class="page-header-content">
+      <h1 class="page-title">💳 Payment Module</h1>
+      <p class="page-subtitle">View all your payment transactions and download receipts.</p>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    {% if registrations %}
+      <div class="content-header">
+        <h2 class="content-title">Your Payment History</h2>
+        <span class="payment-count">
+          {{ registrations|length }} payment{{ registrations|length|pluralize }}
+        </span>
+      </div>
+
+      <div class="payment-grid">
+        {% for reg in registrations %}
+          <article class="payment-card">
+            <div class="payment-card-header">
+              <span class="payment-status">✅ Paid</span>
+              <h3 class="payment-card-title">{{ reg.event.title }}</h3>
+              <div class="payment-amount">₹{{ reg.event.amount }}</div>
+              <div class="payment-date">
+                📅 {{ reg.payment_date|date:"d M Y, h:i A" }}
+              </div>
+            </div>
+
+            <div class="payment-card-body">
+              <div class="payment-details">
+                <div class="payment-detail-item">
+                  <span class="detail-label">Event Date</span>
+                  <span class="detail-value">{{ reg.event.date }}</span>
+                </div>
+                <div class="payment-detail-item">
+                  <span class="detail-label">Event Time</span>
+                  <span class="detail-value">{{ reg.event.time }}</span>
+                </div>
+                <div class="payment-detail-item">
+                  <span class="detail-label">Location</span>
+                  <span class="detail-value">{{ reg.event.location }}</span>
+                </div>
+                <div class="payment-detail-item">
+                  <span class="detail-label">Category</span>
+                  <span class="detail-value">{{ reg.event.category|title }}</span>
+                </div>
+              </div>
+
+              <div class="transaction-box">
+                <strong>TRANSACTION ID</strong>
+                <div class="transaction-id">{{ reg.transaction_id }}</div>
+              </div>
+
+              <a href="{% url 'download_receipt' reg.id %}" class="btn-download" target="_blank">
+                <span>📄</span>
+                <span>Download Receipt</span>
+              </a>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-state-icon">💳</div>
+        <h3 class="empty-state-title">No Payments Yet</h3>
+        <p class="empty-state-text">
+          You have not made any payments yet. Register for events and complete payment to see them here.
+        </p>
+        <a href="{% url 'home' %}" class="btn-back">
+          <span>🔍</span>
+          <span>Browse Events</span>
+        </a>
+      </div>
+    {% endif %}
+  </main>
+</body>
+</html>

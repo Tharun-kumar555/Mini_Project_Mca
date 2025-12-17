@@ -1,0 +1,738 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EventHub | Manage Your Events</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <script src="{% static 'js/script.js' %}"></script>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #9f9473ff 0, #798ad1ff 45%, #be83b5ff 100%);      color: #e5e7eb;
+      transition: background 0.4s ease, color 0.4s ease;
+    }
+
+    body.dark {
+      background: radial-gradient(circle at top, #020617 0, #020617 45%, #020617 100%);
+      color: #e5e7eb;
+    }
+
+    /* ===== Navbar ===== */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: linear-gradient(90deg, rgba(15,23,42,0.95), rgba(37,99,235,0.98));
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(148,163,184,0.45);
+      box-shadow: 0 16px 46px rgba(15,23,42,0.9);
+    }
+
+    .nav-container {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 12px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: #e5e7eb;
+      font-weight: 700;
+      font-size: 22px;
+      letter-spacing: -0.04em;
+    }
+
+    .nav-brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 30% 0, #facc15, #f97316);
+      color: #020617;
+      font-size: 20px;
+      box-shadow: 0 10px 22px rgba(15,23,42,0.9);
+    }
+
+    .nav-center {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-center a {
+      color: #e5e7eb;
+      text-decoration: none;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 500;
+      transition: background 0.2s ease, transform 0.1s ease, color 0.2s ease;
+    }
+
+    .nav-center a:hover {
+      background: rgba(148,163,184,0.18);
+      transform: translateY(-1px);
+    }
+
+    .nav-center a.active {
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      color: #f9fafb;
+      box-shadow: 0 10px 26px rgba(79,70,229,0.85);
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .profile-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease;
+    }
+
+    .profile-link:hover {
+      transform: scale(1.05);
+    }
+
+    .profile-pic {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      border: 2px solid rgba(248,250,252,0.9);
+      object-fit: cover;
+      box-shadow: 0 6px 18px rgba(15,23,42,0.95);
+    }
+
+    #themeBtn,
+    .logout-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.7);
+      background: rgba(15,23,42,0.9);
+      color: #e5e7eb;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 18px;
+      text-decoration: none;
+      transition: background 0.2s ease, transform 0.1s ease, box-shadow 0.2s ease;
+    }
+
+    #themeBtn:hover,
+    .logout-btn:hover {
+      background: rgba(55,65,81,0.95);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 18px rgba(255, 255, 255, 0.9);
+    }
+
+    /* ===== Hero / Search ===== */
+    .search-section {
+      padding: 32px 16px 28px;
+    }
+
+    .search-container {
+      max-width: 1040px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .search-title {
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: -0.05em;
+      color: #f9fafb;
+      margin-bottom: 6px;
+    }
+
+    .search-subtitle {
+      font-size: 14px;
+      color: #9ca3af;
+      margin-bottom: 24px;
+    }
+
+    .search-bar {
+      display: flex;
+      max-width: 540px;
+      margin: 0 auto;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(148,163,184,0.55);
+      background: rgba(15,23,42,0.85);
+      box-shadow: 0 18px 40px rgba(15,23,42,0.9);
+    }
+
+    .search-bar input {
+      flex: 1;
+      padding: 14px 16px;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: #e5e7eb;
+      font-size: 14px;
+    }
+
+    .search-bar input::placeholder {
+      color: #6b7280;
+    }
+
+    .search-bar button {
+      border: none;
+      padding: 12px 20px;
+      background: linear-gradient(135deg, #10b981, #22c55e);
+      color: #ecfdf5;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s ease, transform 0.1s ease, box-shadow 0.2s ease;
+    }
+
+    .search-bar button:hover {
+      background: linear-gradient(135deg, #059669, #16a34a);
+      transform: translateY(-1px);
+      box-shadow: 0 14px 32px rgba(16,185,129,0.85);
+    }
+
+    /* ===== Category Pills ===== */
+    .category-section {
+      position: sticky;
+      top: 64px;
+      z-index: 30;
+      padding: 10px 16px 18px;
+      backdrop-filter: blur(18px);
+      background: linear-gradient(180deg, rgba(15,23,42,0.96), rgba(15,23,42,0.9));
+      border-bottom: 1px solid rgba(31,41,55,0.95);
+      box-shadow: 0 18px 40px rgba(15,23,42,0.9);
+    }
+
+    .category-container {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .category-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #9ca3af;
+      margin-right: 4px;
+    }
+
+    .category-container a {
+      text-decoration: none;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #e5e7eb;
+      border: 1px solid rgba(148,163,184,0.6);
+      background: rgba(15,23,42,0.9);
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.1s ease, box-shadow 0.2s ease;
+    }
+
+    .category-container a:hover {
+      background: rgba(55,65,81,0.95);
+      border-color: rgba(129,140,248,0.95);
+      transform: translateY(-1px);
+      box-shadow: 0 5px 15px 4px rgba(255, 255, 255, 0.95);
+    }
+
+    .category-container a.active {
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      border-color: transparent;
+      box-shadow: 0 12px 30px rgba(79,70,229,0.95);
+    }
+
+    /* ===== Messages ===== */
+    .messages {
+      max-width: 1120px;
+      margin: 16px auto 0;
+      padding: 0 16px;
+    }
+
+    .alert {
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: rgba(37,99,235,0.12);
+      border: 1px solid rgba(59,130,246,0.7);
+      color: #bfdbfe;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 12px 30px rgba(15,23,42,0.9);
+      animation: slideIn 0.25s ease-out;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===== Main Content ===== */
+    .main-content {
+      max-width: 1120px;
+      margin: 20px auto 32px;
+      padding: 0 16px 8px;
+    }
+
+    .content-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      gap: 10px;
+    }
+
+    .content-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: #f9fafb;
+      letter-spacing: -0.04em;
+    }
+
+    .event-count {
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.9);
+      border: 1px solid rgba(148,163,184,0.65);
+      font-size: 12px;
+      color: #d1d5db;
+      font-weight: 600;
+    }
+
+    /* ===== Events Grid ===== */
+    /* 4 cards per row on large screens, with bigger vertical spacing */
+.event-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)); /* exactly 4 per row */
+  gap: 100px 26px;                                   /* row gap 26px, column 22px */
+}
+
+/* more inner padding so each box breathes */
+.event-card {
+  border-radius: 18px;
+  background: rgba(15,23,42,0.98);
+  border: 1px solid rgba(55,65,81,0.9);
+  box-shadow: 0 22px 60px rgba(15,23,42,0.96);
+  padding: 16px 16px 14px;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.20s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+}
+
+/* keep single column on mobile */
+@media (max-width: 1024px) {
+  .event-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .event-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+    .event-card:hover {
+      transform: translateY(-6px);
+            background:rgba(65, 65, 65, 0.95);
+      border-color: rgba(255, 255, 255, 0.95);
+      box-shadow: 0px 5px 30px 15px rgba(255, 255, 255, 0.99);
+    }
+
+    .event-card-header {
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(55,65,81,0.95);
+      margin-bottom: 12px;
+      position: relative;
+      min-height: 72px;
+    }
+
+    .event-status-badge {
+      position: absolute;
+      top: 8px;
+      right: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #0f172a;
+      background: #e5e7eb;
+    }
+
+    .event-status-badge.Pending {
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      color: #111827;
+    }
+
+    .event-status-badge.Confirmed {
+      background: linear-gradient(135deg, #60a5fa, #2563eb);
+      color: #eff6ff;
+    }
+
+    .event-status-badge.Completed {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #ecfdf5;
+    }
+
+    .event-card-title {
+      font-size: 17px;
+      font-weight: 600;
+      color: #f9fafb;
+      margin-bottom: 6px;
+      padding-right: 90px;
+    }
+
+    .event-card-category {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(15,23,42,0.95);
+      color: #a5b4fc;
+      border: 1px solid rgba(129,140,248,0.9);
+    }
+
+    .event-card-body {
+      flex: 1;
+    }
+
+    .event-description {
+      font-size: 13px;
+      color: #9ca3af;
+      line-height: 1.6;
+      margin-bottom: 10px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      min-height: 38px;
+    }
+
+    .event-details-grid {
+      display: grid;
+      gap: 6px;
+      margin-top:6px;
+      font-size: 12px;
+    }
+
+    .event-detail-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      color: #d1d5db;
+    }
+
+    .event-detail-icon {
+      font-size: 14px;
+      margin-top: 1px;
+      flex-shrink: 0;
+    }
+
+    .event-detail-label {
+      font-weight: 600;
+      color: #9ca3af;
+      min-width: 58px;
+      flex-shrink: 0;
+    }
+
+    .event-detail-value {
+      flex: 1;
+    }
+
+    .event-card-footer {
+      margin-top: 12px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 9px 12px;
+      border-radius: 999px;
+      border: none;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.2s ease, transform 0.1s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      color: #f9fafb;
+      box-shadow: 0 12px 28px rgba(79,70,229,0.8);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #4338ca, #4f46e5);
+      transform: translateY(-1px);
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      color: #fee2e2;
+      box-shadow: 0 12px 28px rgba(248,113,113,0.85);
+    }
+
+    .btn-danger:hover {
+      background: linear-gradient(135deg, #b91c1c, #dc2626);
+      transform: translateY(-1px);
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #10b981, #22c55e);
+      color: #ecfdf5;
+      box-shadow: 0 12px 28px rgba(16,185,129,0.85);
+    }
+
+    .btn-success:hover {
+      background: linear-gradient(135deg, #059669, #16a34a);
+      transform: translateY(-1px);
+    }
+
+    /* ===== Empty State ===== */
+    .empty-state {
+      text-align: center;
+      padding: 70px 16px 40px;
+      color: #9ca3af;
+    }
+
+    .empty-state-icon {
+      font-size: 70px;
+      margin-bottom: 14px;
+      opacity: 0.5;
+    }
+
+    .empty-state-title {
+      font-size: 20px;
+      font-weight: 600;
+      color: #e5e7eb;
+      margin-bottom: 6px;
+    }
+
+    .empty-state-text {
+      font-size: 14px;
+      color: #9ca3af;
+    }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 900px) {
+      .nav-container { padding: 10px 16px; }
+      .nav-center { gap: 4px; }
+      .nav-center a { font-size: 13px; padding: 6px 10px; }
+      .content-header { flex-direction: column; align-items: flex-start; gap: 6px; }
+    }
+
+    @media (max-width: 640px) {
+      .nav-center { display: none; }
+      .search-title { font-size: 24px; }
+      .search-container { text-align: left; }
+      .search-section { padding: 24px 16px 18px; }
+      .category-container { justify-content: flex-start; }
+      .event-grid { grid-template-columns: 1fr; }
+    }
+    .main-content {
+  max-width: 1320px;  /* was 1120px */
+  margin-left:125px;
+  padding: 0 16px 8px;
+  
+}
+
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="{% url 'home' %}" class="nav-brand">
+        <span class="nav-brand-icon">🎉</span>
+        <span>EventHub</span>
+      </a>
+<div class="nav-center">
+  <a href="{% url 'home' %}">Home</a>
+
+  {% if not user.is_staff %}
+    <a href="{% url 'payment_module' %}">My Registrations</a>
+  {% endif %}
+
+  {% if user.is_staff %}
+    <a href="{% url 'add_event' %}">Add Event</a>
+    <a href="{% url 'registered_users' %}">Registered Users</a>
+    <a href="{% url 'users_list' %}">Users List</a>
+    <a href="{% url 'report_list' %}">Report</a>
+  {% else %}
+    <a href="{% url 'create_report' %}">Report</a>
+  {% endif %}
+</div>
+
+
+
+
+
+      <div class="nav-right">
+        {% if not user.is_staff %}
+          <a href="{% url 'user_profile' %}" class="profile-link" title="{{ user.username }}">
+            {% if user.profile.photo %}
+              <img src="{{ user.profile.photo.url }}" alt="Profile" class="profile-pic">
+            {% else %}
+              <img src="https://ui-avatars.com/api/?name={{ user.username }}&size=40&background=4f46e5&color=fff&bold=true" alt="Profile" class="profile-pic">
+            {% endif %}
+          </a>
+        {% endif %}
+        <button id="themeBtn" onclick="toggleTheme()" title="Toggle Dark Mode">🌙</button>
+        <a href="{% url 'logout' %}" class="logout-btn" title="Logout">🚪</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Search -->
+  <section class="search-section">
+    <div class="search-container">
+      <h1 class="search-title">University Event Management Portal</h1>
+      <p class="search-subtitle">Discover, manage, and register for campus events in one place.</p>
+      <form method="get" action="{% url 'home' %}" class="search-bar">
+        <input type="text" name="search" value="{{ search }}" placeholder="Search events by name, category, or location...">
+        <button type="submit">🔍 <span>Search</span></button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Category Filter -->
+  <div class="category-section">
+    <div class="category-container">
+      <span class="category-label">Filter:</span>
+      <a href="{% url 'home' %}" {% if not category %}class="active"{% endif %}>All Events</a>
+      <a href="?category=seminars" {% if category == 'seminars' %}class="active"{% endif %}>📚 Seminars</a>
+      <a href="?category=sports" {% if category == 'sports' %}class="active"{% endif %}>⚽ Sports</a>
+      <a href="?category=cultural" {% if category == 'cultural' %}class="active"{% endif %}>🎭 Cultural</a>
+      <a href="?category=music" {% if category == 'music' %}class="active"{% endif %}>🎵 Music</a>
+    </div>
+  </div>
+
+  <!-- Messages -->
+  {% if messages %}
+    <div class="messages">
+      {% for message in messages %}
+        <div class="alert">
+          <span>ℹ️</span>
+          <span>{{ message }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <div class="content-header">
+      <h2 class="content-title">
+        {% if category %}
+          {{ category|title }} Events
+        {% elif search %}
+          Search Results for “{{ search }}”
+        {% else %}
+          All Events
+        {% endif %}
+      </h2>
+      {% if events %}
+        <span class="event-count">{{ events|length }} event{{ events|length|pluralize }}</span>
+      {% endif %}
+    </div>
+
+    {% if events %}
+      <div class="event-grid">
+        {% for e in events %}
+          <article class="event-card">
+            <div class="event-card-header">
+              <span class="event-status-badge {{ e.status }}">{{ e.status }}</span>
+              <h3 class="event-card-title">{{ e.title }}</h3>
+              <span class="event-card-category">{{ e.category }}</span>
+            </div>
+
+            <div class="event-card-body">
+              <p class="event-description">{{ e.description }}</p>
+
+              <div class="event-details-grid">
+                <div class="event-detail-item">
+                  <span class="event-detail-icon">📅</span>
+                  <span class="event-detail-label">Date:</span>
+                  <span class="event-detail-value">{{ e.date }}</span>
+                </div>
+                <div class="event-detail-item">
+                  <span class="event-detail-icon">🕒</span>
+                  <span class="event-detail-label">Time:</span>
+                  <span class="event-detail-value">{{ e.time }}</span>
+                </div>
+                <div class="event-detail-item">
+                  <span class="event-detail-icon">📍</span>
+                  <span class="event-detail-label">Place:</span>
+                  <span class="event-detail-value">{{ e.location }}</span>
+                </div>
+                <div class="event-detail-item">
+                  <span class="event-detail-icon">💰</span>
+                  <span class="event-detail-label">Amount:</span>
+                  <span class="event-detail-value">₹{{ e.amount }}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="event-card-footer">
+              {% if user.is_staff %}
+                <a href="{% url 'edit_event' e.id %}" class="btn btn-primary">✏️ Edit</a>
+                <a href="{% url 'delete_event' e.id %}" class="btn btn-danger"
+                   onclick="return confirm('Delete this event?');">❌ Delete</a>
+              {% else %}
+                <a href="{% url 'event_details' e.id %}" class="btn btn-success">🔍 View &amp; Register</a>
+              {% endif %}
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-state-icon">🔍</div>
+        <h3 class="empty-state-title">No Events Found</h3>
+        <p class="empty-state-text">Try changing your search or filter to see more events.</p>
+      </div>
+    {% endif %}
+  </main>
+</body>
+</html>

@@ -1,0 +1,269 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payment Successful | EventHub</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #9f9473ff 0, #798ad1ff 45%, #be83b5ff 100%);
+      color: #e5e7eb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 16px;
+      transition: background 0.4s ease, color 0.4s ease;
+    }
+
+    body.dark {
+      background: radial-gradient(circle at top, #020617 0, #020617 45%, #020617 100%);
+    }
+
+    .success-container {
+      width: 100%;
+      max-width: 520px;
+      border-radius: 22px;
+      background: rgba(15,23,42,0.98);
+      border: 1px solid rgba(55,65,81,0.9);
+      box-shadow: 0 26px 80px rgba(15,23,42,0.98);
+      padding: 28px 26px 26px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      animation: slideUp 0.45s ease-out;
+    }
+
+    .success-container::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top left,
+                  rgba(34,197,94,0.35),
+                  rgba(15,23,42,1));
+      opacity: 0.5;
+      pointer-events: none;
+    }
+
+    .success-inner {
+      position: relative;
+      z-index: 1;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(26px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .success-icon {
+      width: 90px;
+      height: 90px;
+      border-radius: 999px;
+      margin: 0 auto 18px;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 46px;
+      color: #ecfdf5;
+      box-shadow: 0 16px 36px rgba(22,163,74,0.85);
+      animation: popIn 0.4s ease-out 0.1s both;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.4); opacity: 0; }
+      to   { transform: scale(1); opacity: 1; }
+    }
+
+    h2 {
+      font-size: 24px;
+      font-weight: 700;
+      color: #bbf7d0;
+      margin-bottom: 8px;
+      letter-spacing: -0.04em;
+    }
+
+    .success-message {
+      color: #d1fae5;
+      font-size: 13px;
+      margin-bottom: 20px;
+      line-height: 1.6;
+    }
+
+    .event-details {
+      background: rgba(15,23,42,0.95);
+      padding: 18px 16px;
+      border-radius: 14px;
+      margin-bottom: 18px;
+      text-align: left;
+      border: 1px solid rgba(34,197,94,0.6);
+    }
+
+    .event-details h3 {
+      color: #bbf7d0;
+      font-size: 15px;
+      margin-bottom: 10px;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(22,163,74,0.35);
+      font-size: 13px;
+    }
+
+    .detail-row:last-child {
+      border-bottom: none;
+    }
+
+    .detail-label {
+      color: #a7f3d0;
+      font-weight: 600;
+      min-width: 90px;
+    }
+
+    .detail-value {
+      color: #ecfdf5;
+      text-align: right;
+      flex: 1;
+      word-break: break-word;
+    }
+
+    .transaction-id {
+      background: rgba(30,64,175,0.25);
+      padding: 12px 14px;
+      border-radius: 14px;
+      margin-bottom: 22px;
+      border-left: 3px solid #60a5fa;
+      text-align: left;
+    }
+
+    .transaction-id strong {
+      color: #bfdbfe;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+    }
+
+    .txn-value {
+      color: #e0f2fe;
+      font-size: 17px;
+      font-weight: 700;
+      margin-top: 6px;
+      font-family: monospace;
+      word-break: break-all;
+    }
+
+    .button-group {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .btn-home,
+    .btn-registrations {
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.2s ease, transform 0.1s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn-home {
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      color: #f9fafb;
+      border: none;
+      box-shadow: 0 14px 32px rgba(79,70,229,0.85);
+    }
+
+    .btn-home:hover {
+      background: linear-gradient(135deg, #4338ca, #4f46e5);
+      transform: translateY(-1px);
+    }
+
+    .btn-registrations {
+      background: rgba(15,23,42,0.95);
+      color: #6ee7b7;
+      border: 1px solid rgba(45,212,191,0.85);
+    }
+
+    .btn-registrations:hover {
+      background: rgba(22,101,52,0.65);
+      border-color: rgba(45,212,191,1);
+      transform: translateY(-1px);
+    }
+
+    @media (max-width: 480px) {
+      .success-container {
+        padding: 24px 18px 22px;
+        border-radius: 20px;
+      }
+      h2 { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="success-container">
+    <div class="success-inner">
+      <div class="success-icon">✅</div>
+      <h2>Payment Successful</h2>
+      <p class="success-message">
+        Your payment has been completed successfully.<br>
+        You are now registered for the event.
+      </p>
+
+      <div class="event-details">
+        <h3>Event Details</h3>
+        <div class="detail-row">
+          <span class="detail-label">Event Name</span>
+          <span class="detail-value">{{ event.title }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Date</span>
+          <span class="detail-value">{{ event.date }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Time</span>
+          <span class="detail-value">{{ event.time }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Location</span>
+          <span class="detail-value">{{ event.location }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Amount Paid</span>
+          <span class="detail-value">₹{{ event.amount }}</span>
+        </div>
+      </div>
+
+      <div class="transaction-id">
+        <strong>TRANSACTION ID</strong>
+        <div class="txn-value">{{ transaction_id }}</div>
+      </div>
+
+      <div class="button-group">
+        <a href="{% url 'home' %}" class="btn-home">🏠 <span>Go to Home</span></a>
+        <a href="{% url 'payment_module' %}" class="btn-registrations">📋 <span>My Registrations</span></a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

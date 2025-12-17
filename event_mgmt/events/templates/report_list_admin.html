@@ -1,0 +1,141 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>User Reports | EventHub</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',system-ui,sans-serif;}
+    body{
+      min-height:100vh;
+      background:radial-gradient(circle at top,#9f9473ff 0,#798ad1ff 45%,#be83b5ff 100%);
+      color:#e5e7eb;
+      display:flex;
+      justify-content:center;
+      padding:32px 16px;
+    }
+    .page{
+      width:100%;
+      max-width:1120px;
+    }
+    .header-row{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:16px;
+    }
+    .title{
+      font-size:24px;
+      font-weight:700;
+      letter-spacing:-0.04em;
+    }
+    .btn-back{
+      padding:9px 16px;
+      border-radius:999px;
+      border:1px solid rgba(148,163,184,0.9);
+      background:rgba(15,23,42,0.95);
+      color:#e5e7eb;
+      font-size:13px;
+      font-weight:600;
+      text-decoration:none;
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      transition:background 0.2s,transform 0.1s,border-color 0.2s;
+    }
+    .btn-back:hover{
+      background:rgba(31,41,55,0.95);
+      border-color:rgba(129,140,248,0.95);
+      transform:translateY(-1px);
+    }
+    .table-card{
+      background:rgba(15,23,42,0.98);
+      border-radius:18px;
+      border:1px solid rgba(55,65,81,0.9);
+      box-shadow:0 22px 60px rgba(15,23,42,0.96);
+      overflow:auto;
+    }
+    table{
+      width:100%;
+      border-collapse:collapse;
+      font-size:13px;
+    }
+    th,td{
+      padding:12px 14px;
+      text-align:left;
+      white-space:nowrap;
+    }
+    th{
+      background:linear-gradient(135deg,#4f46e5,#6366f1);
+      color:#f9fafb;
+      position:sticky;
+      top:0;
+      z-index:1;
+    }
+    tr:nth-child(even){background:rgba(15,23,42,0.96);}
+    tr:nth-child(odd){background:rgba(15,23,42,0.92);}
+    tr+tr{border-top:1px solid rgba(31,41,55,0.95);}
+    td{color:#e5e7eb;}
+    .status-open{color:#fbbf24;font-weight:600;}
+    .status-in_progress{color:#60a5fa;font-weight:600;}
+    .status-resolved{color:#4ade80;font-weight:600;}
+    .link-action{
+      color:#a5b4fc;
+      text-decoration:none;
+      font-weight:600;
+    }
+    .link-action:hover{text-decoration:underline;}
+    @media(max-width:768px){
+      .title{font-size:20px;}
+      th,td{padding:10px;font-size:12px;}
+      .table-card{border-radius:12px;}
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="header-row">
+      <h1 class="title">User Reports</h1>
+      <a href="{% url 'home' %}" class="btn-back">⬅ Back to Home</a>
+    </div>
+
+    <div class="table-card">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>User</th>
+            <th>Subject</th>
+            <th>Page</th>
+            <th>Status</th>
+            <th>Created</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in reports %}
+            <tr>
+              <td>{{ forloop.counter }}</td>
+              <td>{{ r.user.username }}</td>
+              <td>{{ r.subject }}</td>
+              <td>{{ r.page }}</td>
+              <td class="status-{{ r.status }}">{{ r.get_status_display }}</td>
+              <td>{{ r.created_at|date:"d M Y, H:i" }}</td>
+              <td>
+                <a href="{% url 'report_update' r.id %}" class="link-action">
+                  View / Respond
+                </a>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="7" style="text-align:center;">No reports yet.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</body>
+</html>

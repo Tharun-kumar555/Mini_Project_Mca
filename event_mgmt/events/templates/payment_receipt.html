@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payment Receipt - {{ registration.event.title }}</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Arial', sans-serif;
+      background: #f5f5f5;
+      padding: 40px 20px;
+    }
+
+    .receipt-container {
+      max-width: 800px;
+      margin: 0 auto;
+      background: white;
+      border: 2px solid #333;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    .receipt-header {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      color: white;
+      padding: 30px;
+      text-align: center;
+      border-bottom: 4px solid #b45309;
+    }
+
+    .receipt-header h1 {
+      font-size: 32px;
+      margin-bottom: 5px;
+      font-weight: 700;
+    }
+
+    .receipt-header p {
+      font-size: 14px;
+      opacity: 0.9;
+    }
+
+    .receipt-body {
+      padding: 40px;
+    }
+
+    .receipt-title {
+      text-align: center;
+      font-size: 24px;
+      color: #333;
+      margin-bottom: 30px;
+      padding-bottom: 15px;
+      border-bottom: 2px dashed #ddd;
+      font-weight: 700;
+    }
+
+    .info-section {
+      margin-bottom: 30px;
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    .info-row:last-child {
+      border-bottom: none;
+    }
+
+    .info-label {
+      font-weight: 700;
+      color: #666;
+      font-size: 14px;
+    }
+
+    .info-value {
+      color: #333;
+      font-size: 14px;
+      text-align: right;
+    }
+
+    .amount-box {
+      background: #fef3c7;
+      padding: 20px;
+      border-radius: 10px;
+      text-align: center;
+      margin: 30px 0;
+      border: 2px solid #f59e0b;
+    }
+
+    .amount-label {
+      font-size: 14px;
+      color: #92400e;
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+
+    .amount-value {
+      font-size: 48px;
+      font-weight: 700;
+      color: #78350f;
+    }
+
+    .transaction-box {
+      background: #f0fdf4;
+      padding: 20px;
+      border-radius: 10px;
+      text-align: center;
+      margin: 30px 0;
+      border: 2px solid #10b981;
+    }
+
+    .transaction-label {
+      font-size: 14px;
+      color: #065f46;
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+
+    .transaction-id {
+      font-size: 24px;
+      font-weight: 700;
+      color: #047857;
+      font-family: monospace;
+    }
+
+    .receipt-footer {
+      background: #f9fafb;
+      padding: 25px;
+      text-align: center;
+      border-top: 2px dashed #ddd;
+    }
+
+    .status-badge {
+      display: inline-block;
+      background: #10b981;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 25px;
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 15px;
+    }
+
+    .footer-text {
+      color: #666;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .print-button {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      background: #f59e0b;
+      color: white;
+      padding: 15px 30px;
+      border: none;
+      border-radius: 25px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4);
+      transition: 0.3s;
+    }
+
+    .print-button:hover {
+      background: #d97706;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(245, 158, 11, 0.5);
+    }
+
+    @media print {
+      body {
+        background: white;
+        padding: 0;
+      }
+
+      .receipt-container {
+        border: none;
+        box-shadow: none;
+      }
+
+      .print-button {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="receipt-container">
+    <!-- Header -->
+    <div class="receipt-header">
+      <h1>🎉 EventHub</h1>
+      <p>Event Management Platform</p>
+    </div>
+
+    <!-- Body -->
+    <div class="receipt-body">
+      <div class="receipt-title">PAYMENT RECEIPT</div>
+
+      <!-- User Info -->
+      <div class="info-section">
+        <h3 style="margin-bottom: 15px; color: #333;">Customer Details</h3>
+        <div class="info-row">
+          <span class="info-label">Name:</span>
+          <span class="info-value">{{ registration.user.username|title }}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Registration Date:</span>
+          <span class="info-value">{{ registration.registered_at|date:"d M Y, h:i A" }}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Payment Date:</span>
+          <span class="info-value">{{ registration.payment_date|date:"d M Y, h:i A" }}</span>
+        </div>
+      </div>
+
+      <!-- Event Info -->
+      <div class="info-section">
+        <h3 style="margin-bottom: 15px; color: #333;">Event Details</h3>
+        <div class="info-row">
+          <span class="info-label">Event Name:</span>
+          <span class="info-value">{{ registration.event.title }}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Event Date:</span>
+          <span class="info-value">{{ registration.event.date }}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Event Time:</span>
+          <span class="info-value">{{ registration.event.time }}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Location:</span>
+          <span class="info-value">{{ registration.event.location }}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Category:</span>
+          <span class="info-value">{{ registration.event.category|title }}</span>
+        </div>
+      </div>
+
+      <!-- Amount -->
+      <div class="amount-box">
+        <div class="amount-label">AMOUNT PAID</div>
+        <div class="amount-value">₹{{ registration.event.amount }}</div>
+      </div>
+
+      <!-- Transaction ID -->
+      <div class="transaction-box">
+        <div class="transaction-label">TRANSACTION ID</div>
+        <div class="transaction-id">{{ registration.transaction_id }}</div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="receipt-footer">
+      <div class="status-badge">✅ PAYMENT SUCCESSFUL</div>
+      <p class="footer-text">
+        This is an electronically generated receipt and does not require a signature.<br>
+        For any queries, please contact EventHub support.<br>
+        <strong>Thank you for registering with EventHub!</strong>
+      </p>
+    </div>
+  </div>
+
+  <!-- Print Button -->
+  <button class="print-button" onclick="window.print()">🖨️ Print Receipt</button>
+</body>
+</html>

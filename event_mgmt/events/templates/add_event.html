@@ -1,0 +1,319 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add Event | EventHub</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <script src="{% static 'js/script.js' %}"></script>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #9f9473ff 0, #798ad1ff 45%, #be83b5ff 100%);
+      color: #e5e7eb;
+      transition: background 0.4s ease, color 0.4s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 16px;
+    }
+
+    body.dark {
+      background: radial-gradient(circle at top, #020617 0, #020617 45%, #020617 100%);
+      color: #e5e7eb;
+    }
+
+    /* Wrapper card styled like a glowing panel */
+    .form-wrapper {
+      width: 100%;
+      max-width: 640px;
+      background: rgba(15,23,42,0.98);
+      border-radius: 22px;
+      border: 1px solid rgba(148,163,184,0.5);
+      box-shadow: 0 26px 80px rgba(15,23,42,0.98);
+      overflow: hidden;
+      animation: slideUp 0.5s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(26px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .form-header {
+      padding: 26px 30px 20px;
+      background: radial-gradient(circle at top left,
+                  rgba(59,130,246,0.4),
+                  rgba(15,23,42,1));
+      border-bottom: 1px solid rgba(51,65,85,0.95);
+      text-align: left;
+    }
+
+    .form-header-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 30% 0, #facc15, #f97316);
+      color: #020617;
+      font-size: 22px;
+      box-shadow: 0 12px 26px rgba(15,23,42,0.9);
+      margin-bottom: 12px;
+    }
+
+    .form-header h2 {
+      font-size: 24px;
+      font-weight: 700;
+      color: #f9fafb;
+      letter-spacing: -0.04em;
+      margin-bottom: 6px;
+    }
+
+    .form-header p {
+      font-size: 13px;
+      color: #9ca3af;
+    }
+
+    .form-body {
+      padding: 26px 30px 28px;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #e5e7eb;
+      margin-bottom: 6px;
+    }
+
+    .form-group label .required {
+      color: #f97373;
+      margin-left: 2px;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid rgba(75,85,99,0.95);
+      background: rgba(15,23,42,0.9);
+      color: #e5e7eb;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, transform 0.1s ease;
+    }
+
+    .form-group textarea {
+      resize: vertical;
+      min-height: 90px;
+    }
+
+    .form-group select {
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 38px;
+    }
+
+    .form-group input::placeholder,
+    .form-group textarea::placeholder {
+      color: #6b7280;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: rgba(129,140,248,0.95);
+      background: rgba(15,23,42,1);
+      box-shadow: 0 0 0 1px rgba(129,140,248,0.8);
+      transform: translateY(-1px);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .btn-submit {
+      width: 100%;
+      margin-top: 10px;
+      padding: 12px 16px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      color: #f9fafb;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 14px 32px rgba(79,70,229,0.85);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.2s ease, transform 0.1s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-submit:hover {
+      background: linear-gradient(135deg, #4338ca, #4f46e5);
+      transform: translateY(-1px);
+    }
+
+    .btn-submit:active {
+      transform: translateY(0);
+      box-shadow: 0 8px 20px rgba(79,70,229,0.75);
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 18px;
+      font-size: 13px;
+      color: #9ca3af;
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    .back-link:hover {
+      color: #a5b4fc;
+    }
+
+    /* Dark mode (card already dark; only slightly tweak inputs) */
+    body.dark .form-wrapper {
+      background: rgba(15,23,42,0.98);
+    }
+
+    body.dark .form-group input,
+    body.dark .form-group select,
+    body.dark .form-group textarea {
+      background: rgba(15,23,42,0.95);
+      border-color: rgba(55,65,81,0.95);
+    }
+
+    body.dark .form-group input:focus,
+    body.dark .form-group select:focus,
+    body.dark .form-group textarea:focus {
+      background: rgba(15,23,42,1);
+    }
+
+    @media (max-width: 768px) {
+      body {
+        padding: 24px 12px;
+      }
+      .form-body {
+        padding: 22px 20px 24px;
+      }
+      .form-header {
+        padding: 22px 20px 16px;
+      }
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="form-wrapper">
+    <div class="form-header">
+      <div class="form-header-icon">➕</div>
+      <h2>Create New Event</h2>
+      <p>Fill in the details to publish a new campus event.</p>
+    </div>
+
+    <div class="form-body">
+      <form method="POST">
+        {% csrf_token %}
+
+        <div class="form-group">
+          <label>Event Title<span class="required">*</span></label>
+          <input type="text" name="title" placeholder="Enter event title" required>
+        </div>
+
+        <div class="form-group">
+          <label>Description<span class="required">*</span></label>
+          <textarea name="description" placeholder="Describe the event, key highlights, and target audience" required></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Date<span class="required">*</span></label>
+            <input type="date" name="date" required>
+          </div>
+
+          <div class="form-group">
+            <label>Time<span class="required">*</span></label>
+            <input type="time" name="time" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Location<span class="required">*</span></label>
+          <input type="text" name="location" placeholder="Eg: Tech Park Auditorium, Hyderabad" required>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Category<span class="required">*</span></label>
+            <select name="category" required>
+              <option value="">-- Select Category --</option>
+              <option value="seminars">📚 Seminars</option>
+              <option value="sports">⚽ Sports</option>
+              <option value="cultural">🎭 Cultural</option>
+              <option value="music">🎵 Music</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Amount (₹)<span class="required">*</span></label>
+            <input type="number" name="amount" placeholder="Enter registration amount" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Contractor Number<span class="required">*</span></label>
+            <input type="text" name="contractor_number" placeholder="Enter contractor number" required>
+          </div>
+
+          <div class="form-group">
+            <label>Status<span class="required">*</span></label>
+            <select name="status" required>
+              <option value="Pending">Pending</option>
+              <option value="Confirmed">Confirmed</option>
+              <option value="Completed">Completed</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-submit">
+          ✅ <span>Create Event</span>
+        </button>
+      </form>
+
+      <a href="{% url 'home' %}" class="back-link">
+        ⬅ <span>Back to Home</span>
+      </a>
+    </div>
+  </div>
+</body>
+</html>

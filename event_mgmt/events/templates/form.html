@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block content %}
+  <h2 class="form-title">{% if event %}Edit Event{% else %}Create Event{% endif %}</h2>
+  <form method="post" class="card form-card">
+    {% csrf_token %}
+    <input name="title" placeholder="Event Title" value="{{ event.title|default:'' }}" required>
+    <input name="date" type="date" value="{{ event.date|default:'' }}" required>
+    <input name="time" type="time" value="{{ event.time|default:'' }}" required>
+    <input name="location" placeholder="Location" value="{{ event.location|default:'' }}" required>
+    <textarea name="description" placeholder="Description" required>{{ event.description|default:'' }}</textarea>
+    <select name="category" required>
+      <option value="social" {% if event and event.category == 'social' %}selected{% endif %}>Social</option>
+      <option value="educational" {% if event and event.category == 'educational' %}selected{% endif %}>Educational</option>
+      <option value="cultural" {% if event and event.category == 'cultural' %}selected{% endif %}>Cultural</option>
+      <option value="sports" {% if event and event.category == 'sports' %}selected{% endif %}>Sports</option>
+    </select>
+    <button type="submit" class="btn">{% if event %}Update{% else %}Save{% endif %}</button>
+  </form>
+{% endblock %}

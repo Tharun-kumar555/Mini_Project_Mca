@@ -1,0 +1,88 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Registered Users | EventHub</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',system-ui,sans-serif;}
+    body{
+      min-height:100vh;
+      background:radial-gradient(circle at top,#9f9473ff 0,#798ad1ff 45%,#be83b5ff 100%);
+      color:#e5e7eb;
+      padding:32px 16px;
+    }
+    .page{max-width:1120px;margin:0 auto;}
+    .header-row{
+      display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;
+    }
+    .title{font-size:24px;font-weight:700;letter-spacing:-0.04em;}
+    .meta{font-size:13px;color:#9ca3af;margin-top:4px;}
+    .btn-back{
+      padding:8px 16px;border-radius:999px;border:1px solid rgba(148,163,184,0.9);
+      background:rgba(15,23,42,0.96);color:#e5e7eb;
+      text-decoration:none;font-size:13px;font-weight:600;
+    }
+    .btn-back:hover{
+      background:rgba(31,41,55,0.96);
+    }
+    .table-card{
+      background:rgba(15,23,42,0.98);
+      border-radius:18px;
+      border:1px solid rgba(55,65,81,0.9);
+      box-shadow:0 22px 60px rgba(15,23,42,0.96);
+      overflow:auto;
+    }
+    table{width:100%;border-collapse:collapse;font-size:13px;}
+    th,td{padding:10px 12px;text-align:left;white-space:nowrap;}
+    th{
+      background:linear-gradient(135deg,#4f46e5,#6366f1);
+      color:#f9fafb;position:sticky;top:0;z-index:1;
+    }
+    tr:nth-child(even){background:rgba(15,23,42,0.96);}
+    tr:nth-child(odd){background:rgba(15,23,42,0.92);}
+    td{color:#e5e7eb;}
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="header-row">
+      <div>
+        <h1 class="title">Registration List</h1>
+        <p class="meta">Total registrations: {{ regs|length }}</p>
+      </div>
+      <a href="{% url 'home' %}" class="btn-back">⬅ Back to Home</a>
+    </div>
+
+    <div class="table-card">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>User</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Event</th>
+            <th>Registered At</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in regs %}
+            <tr>
+              <td>{{ forloop.counter }}</td>
+              <td>{{ r.user.username }}</td>
+              <td>{{ r.user.email }}</td>
+              <td>{{ r.user.profile.phone }}</td>
+              <td>{{ r.event.title }}</td>
+              <td>{{ r.registered_at|date:"d M Y, h:i A" }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="6" style="text-align:center;">No registrations yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</body>
+</html>

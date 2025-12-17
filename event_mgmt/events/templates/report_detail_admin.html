@@ -1,0 +1,198 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Report #{{ report.id }} | EventHub</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',system-ui,sans-serif;}
+    body{
+      min-height:100vh;
+      background:radial-gradient(circle at top,#9f9473ff 0,#798ad1ff 45%,#be83b5ff 100%);
+      color:#e5e7eb;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      padding:32px 16px;
+    }
+    .wrapper{
+      width:100%;
+      max-width:640px;
+      border-radius:22px;
+      background:rgba(15,23,42,0.98);
+      border:1px solid rgba(55,65,81,0.9);
+      box-shadow:0 26px 80px rgba(15,23,42,0.98);
+      overflow:hidden;
+    }
+    .header{
+      padding:20px 22px 16px;
+      border-bottom:1px solid rgba(31,41,55,0.95);
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+    }
+    .title-block h2{
+      font-size:20px;
+      font-weight:700;
+      letter-spacing:-0.04em;
+      color:#f9fafb;
+    }
+    .title-block p{
+      font-size:12px;
+      color:#9ca3af;
+      margin-top:4px;
+    }
+    .badge{
+      padding:6px 12px;
+      border-radius:999px;
+      font-size:11px;
+      font-weight:600;
+      text-transform:uppercase;
+      letter-spacing:0.08em;
+      border:1px solid rgba(148,163,184,0.8);
+      background:rgba(15,23,42,0.9);
+    }
+    .body{
+      padding:20px 22px 22px;
+      font-size:13px;
+    }
+    .field{
+      margin-bottom:10px;
+    }
+    .field-label{
+      font-weight:600;
+      color:#cbd5f5;
+      margin-bottom:2px;
+      display:block;
+    }
+    .field-value{
+      color:#e5e7eb;
+      white-space:pre-wrap;
+    }
+    .meta{
+      font-size:12px;
+      color:#9ca3af;
+      margin-bottom:14px;
+    }
+    .form-group{margin-bottom:14px;}
+    label{
+      display:block;
+      font-size:12px;
+      font-weight:600;
+      color:#e5e7eb;
+      margin-bottom:6px;
+    }
+    select,textarea{
+      width:100%;
+      padding:10px 12px;
+      border-radius:12px;
+      border:1px solid rgba(75,85,99,0.95);
+      background:rgba(15,23,42,0.9);
+      color:#e5e7eb;
+      font-size:13px;
+      outline:none;
+      transition:border-color 0.2s,box-shadow 0.2s,background 0.2s,transform 0.1s;
+    }
+    textarea{min-height:90px;resize:vertical;}
+    select:focus,textarea:focus{
+      border-color:rgba(129,140,248,0.95);
+      background:rgba(15,23,42,1);
+      box-shadow:0 0 0 1px rgba(129,140,248,0.8);
+      transform:translateY(-1px);
+    }
+    .actions{
+      display:flex;
+      gap:10px;
+      margin-top:6px;
+      flex-wrap:wrap;
+    }
+    .btn-save,.btn-back{
+      flex:1;
+      padding:11px 16px;
+      border-radius:999px;
+      font-size:13px;
+      font-weight:600;
+      text-decoration:none;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:6px;
+      cursor:pointer;
+      border:1px solid transparent;
+      transition:background 0.2s,transform 0.1s,box-shadow 0.2s,border-color 0.2s;
+    }
+    .btn-save{
+      background:linear-gradient(135deg,#4f46e5,#6366f1);
+      color:#f9fafb;
+      border:none;
+      box-shadow:0 14px 32px rgba(79,70,229,0.85);
+    }
+    .btn-save:hover{
+      background:linear-gradient(135deg,#4338ca,#4f46e5);
+      transform:translateY(-1px);
+    }
+    .btn-back{
+      background:rgba(15,23,42,0.95);
+      color:#e5e7eb;
+      border-color:rgba(148,163,184,0.8);
+    }
+    .btn-back:hover{
+      background:rgba(31,41,55,0.95);
+      border-color:rgba(129,140,248,0.95);
+      transform:translateY(-1px);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <div class="header">
+      <div class="title-block">
+        <h2>Report from {{ report.user.username }}</h2>
+        <p>ID #{{ report.id }}</p>
+      </div>
+      <span class="badge">{{ report.get_status_display }}</span>
+    </div>
+
+    <div class="body">
+      <div class="field">
+        <span class="field-label">Subject</span>
+        <span class="field-value">{{ report.subject }}</span>
+      </div>
+      <div class="field">
+        <span class="field-label">Page / Section</span>
+        <span class="field-value">{{ report.page|default:"—" }}</span>
+      </div>
+      <div class="field">
+        <span class="field-label">Message</span>
+        <span class="field-value">{{ report.message }}</span>
+      </div>
+      <div class="meta">
+        Created at: {{ report.created_at }}
+      </div>
+
+      <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+          <label>Status</label>
+          <select name="status">
+            <option value="open" {% if report.status == 'open' %}selected{% endif %}>Open</option>
+            <option value="in_progress" {% if report.status == 'in_progress' %}selected{% endif %}>In Progress</option>
+            <option value="resolved" {% if report.status == 'resolved' %}selected{% endif %}>Resolved</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Admin Response</label>
+          <textarea name="admin_response">{{ report.admin_response }}</textarea>
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="btn-save">💾 Save</button>
+          <a href="{% url 'report_list' %}" class="btn-back">⬅ Back to Reports</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</body>
+</html>

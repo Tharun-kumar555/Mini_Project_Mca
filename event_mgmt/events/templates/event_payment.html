@@ -1,0 +1,382 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payment | EventHub</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <script src="{% static 'js/script.js' %}"></script>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #9f9473ff 0, #798ad1ff 45%, #be83b5ff 100%);
+      color: #e5e7eb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 16px;
+      transition: background 0.4s ease, color 0.4s ease;
+    }
+
+    body.dark {
+      background: radial-gradient(circle at top, #020617 0, #020617 45%, #020617 100%);
+    }
+
+    .payment-container {
+      width: 100%;
+      max-width: 520px;
+      border-radius: 22px;
+      background: rgba(15,23,42,0.98);
+      border: 1px solid rgba(55,65,81,0.9);
+      box-shadow: 0 26px 80px rgba(15,23,42,0.98);
+      overflow: hidden;
+      animation: slideUp 0.45s ease-out;
+      position: relative;
+    }
+
+    .payment-container::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top left,
+                  rgba(34,197,94,0.35),
+                  rgba(15,23,42,1));
+      opacity: 0.4;
+      pointer-events: none;
+    }
+
+    .payment-inner {
+      position: relative;
+      z-index: 1;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(26px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .payment-header {
+      padding: 24px 24px 18px;
+      text-align: center;
+      border-bottom: 1px solid rgba(31,41,55,0.95);
+    }
+
+    .payment-icon {
+      width: 70px;
+      height: 70px;
+      margin: 0 auto 14px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 34px;
+      color: #ecfdf5;
+      box-shadow: 0 14px 32px rgba(22,163,74,0.85);
+    }
+
+    .payment-header h2 {
+      font-size: 22px;
+      font-weight: 700;
+      color: #bbf7d0;
+      margin-bottom: 4px;
+      letter-spacing: -0.04em;
+    }
+
+    .payment-header p {
+      font-size: 13px;
+      color: #d1fae5;
+    }
+
+    .payment-body {
+      padding: 22px 22px 22px;
+      font-size: 13px;
+    }
+
+    .event-info {
+      background: rgba(15,23,42,0.95);
+      padding: 14px 14px 12px;
+      border-radius: 14px;
+      margin-bottom: 16px;
+      border: 1px solid rgba(34,197,94,0.6);
+    }
+
+    .event-info h3 {
+      color: #bbf7d0;
+      margin-bottom: 6px;
+      font-size: 15px;
+    }
+
+    .event-info p {
+      color: #d1fae5;
+      font-size: 12px;
+      margin: 2px 0;
+    }
+
+    .amount-box {
+      text-align: center;
+      background: rgba(15,23,42,0.95);
+      padding: 16px 10px 14px;
+      border-radius: 14px;
+      margin-bottom: 18px;
+      border: 1px solid rgba(34,197,94,0.6);
+    }
+
+    .amount-label {
+      color: #a7f3d0;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .amount-value {
+      font-size: 26px;
+      font-weight: 700;
+      color: #bbf7d0;
+    }
+
+    .instructions {
+      background: rgba(30,64,175,0.25);
+      padding: 14px 14px 12px;
+      border-radius: 14px;
+      margin-bottom: 18px;
+      border-left: 3px solid #60a5fa;
+    }
+
+    .instructions h4 {
+      color: #bfdbfe;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+
+    .instructions ol {
+      margin-left: 18px;
+      color: #e0f2fe;
+      font-size: 12px;
+    }
+
+    .instructions li {
+      margin: 4px 0;
+    }
+
+    .qr-section {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .qr-title {
+      color: #e5e7eb;
+      font-weight: 600;
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+
+    .qr-code {
+      background: rgba(15,23,42,0.98);
+      padding: 16px;
+      border-radius: 16px;
+      display: inline-block;
+      box-shadow: 0 14px 32px rgba(15,23,42,0.9);
+      border: 1px solid rgba(55,65,81,0.95);
+    }
+
+    .qr-code img {
+      display: block;
+      width: 220px;
+      height: 220px;
+    }
+
+    .upi-info {
+      background: rgba(15,23,42,0.95);
+      padding: 10px 12px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+      text-align: center;
+      border: 1px solid rgba(55,65,81,0.95);
+      font-size: 12px;
+    }
+
+    .upi-info p {
+      color: #e5e7eb;
+      margin: 3px 0;
+    }
+
+    .upi-info strong {
+      color: #a5b4fc;
+    }
+
+    .payment-form {
+      margin-top: 12px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+      text-align: left;
+    }
+
+    .form-group label {
+      display: block;
+      color: #e5e7eb;
+      font-weight: 600;
+      margin-bottom: 6px;
+      font-size: 12px;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(75,85,99,0.95);
+      background: rgba(15,23,42,0.9);
+      color: #e5e7eb;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.2s ease,
+                  box-shadow 0.2s ease,
+                  background 0.2s ease,
+                  transform 0.1s ease;
+    }
+
+    .form-group input::placeholder {
+      color: #6b7280;
+    }
+
+    .form-group input:focus {
+      border-color: rgba(34,197,94,0.9);
+      background: rgba(15,23,42,1);
+      box-shadow: 0 0 0 1px rgba(34,197,94,0.9);
+      transform: translateY(-1px);
+    }
+
+    .btn-confirm {
+      width: 100%;
+      margin-top: 4px;
+      padding: 12px 16px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      color: #f9fafb;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 14px 32px rgba(79,70,229,0.85);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.2s ease, transform 0.1s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-confirm:hover {
+      background: linear-gradient(135deg, #4338ca, #4f46e5);
+      transform: translateY(-1px);
+    }
+
+    .back-link {
+      display: block;
+      text-align: center;
+      margin-top: 14px;
+      color: #9ca3af;
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 12px;
+      transition: color 0.2s ease;
+    }
+
+    .back-link:hover {
+      color: #a5b4fc;
+    }
+
+    @media (max-width: 480px) {
+      .payment-container {
+        padding: 0;
+        border-radius: 20px;
+      }
+      .payment-body {
+        padding: 18px 16px 18px;
+      }
+      .qr-code img {
+        width: 190px;
+        height: 190px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="payment-container">
+    <div class="payment-inner">
+      <div class="payment-header">
+        <div class="payment-icon">💳</div>
+        <h2>Complete Payment</h2>
+        <p>Scan the QR code and confirm your registration.</p>
+      </div>
+
+      <div class="payment-body">
+        <!-- Event Info -->
+        <div class="event-info">
+          <h3>{{ event.title }}</h3>
+          <p>📅 {{ event.date }} at {{ event.time }}</p>
+          <p>📍 {{ event.location }}</p>
+        </div>
+
+        <!-- Amount -->
+        <div class="amount-box">
+          <div class="amount-label">Amount to Pay</div>
+          <div class="amount-value">₹{{ amount }}</div>
+        </div>
+
+        <!-- Instructions -->
+        <div class="instructions">
+          <h4>📱 How to Pay</h4>
+          <ol>
+            <li>Open any UPI app (GPay, PhonePe, Paytm, etc.).</li>
+            <li>Scan the QR code shown below.</li>
+            <li>Verify the amount and complete the payment.</li>
+            <li>Optionally enter the transaction ID and confirm.</li>
+          </ol>
+        </div>
+
+        <!-- QR Code -->
+        <div class="qr-section">
+          <div class="qr-title">Scan this QR Code</div>
+          <div class="qr-code">
+            <img src="data:image/png;base64,{{ qr_code }}" alt="Payment QR Code">
+          </div>
+        </div>
+
+        <!-- UPI Info -->
+        <div class="upi-info">
+          <p><strong>UPI ID:</strong> {{ upi_id }}</p>
+          <p><strong>Amount:</strong> ₹{{ amount }}</p>
+        </div>
+
+        <!-- Confirmation Form -->
+        <form method="POST" action="{% url 'confirm_payment' event.id %}" class="payment-form">
+          {% csrf_token %}
+          <div class="form-group">
+            <label>Transaction ID (Optional)</label>
+            <input type="text" name="transaction_id" placeholder="Enter UPI transaction ID">
+          </div>
+
+          <button type="submit" class="btn-confirm">
+            ✅ <span>Confirm Payment & Register</span>
+          </button>
+        </form>
+
+        <a href="{% url 'event_details' event.id %}" class="back-link">⬅ Back to Event</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

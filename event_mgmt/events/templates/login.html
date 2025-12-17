@@ -1,0 +1,277 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login | EventHub</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #9f9473ff 0, #798ad1ff 45%, #be83b5ff 100%);
+      color: #e5e7eb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 16px;
+      transition: background 0.4s ease, color 0.4s ease;
+    }
+
+    body.dark {
+      background: radial-gradient(circle at top, #020617 0, #020617 45%, #020617 100%);
+      color: #e5e7eb;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 420px;
+      border-radius: 24px;
+      background: rgba(15,23,42,0.96);
+      border: 1px solid rgba(148,163,184,0.7);
+      box-shadow: 0 26px 80px rgba(15,23,42,0.98);
+      padding: 28px 28px 26px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .login-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top left,
+                  rgba(59,130,246,0.55),
+                  rgba(15,23,42,0.98));
+      opacity: 0.35;
+      pointer-events: none;
+    }
+
+    .login-inner {
+      position: relative;
+      z-index: 1;
+    }
+
+    .card-icon {
+      width: 80px;
+      height: 80px;
+      margin: 0 auto 18px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 0, #facc15, #f97316);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      color: #020617;
+      box-shadow: 0 16px 32px rgba(15,23,42,0.9);
+    }
+
+    h2 {
+      text-align: center;
+      color: #f9fafb;
+      margin-bottom: 6px;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+    }
+
+    .card-subtitle {
+      text-align: center;
+      color: #9ca3af;
+      margin-bottom: 22px;
+      font-size: 13px;
+    }
+
+    .error-message {
+      background: rgba(248,113,113,0.12);
+      color: #fecaca;
+      padding: 10px 12px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      text-align: center;
+      border-left: 3px solid #f87171;
+      animation: shake 0.3s;
+    }
+
+    @keyframes shake {
+      0%,100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      color: #e5e7eb;
+      font-weight: 600;
+      margin-bottom: 6px;
+      font-size: 13px;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid rgba(75,85,99,0.95);
+      background: rgba(15,23,42,0.9);
+      color: #e5e7eb;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.2s ease,
+                  box-shadow 0.2s ease,
+                  background 0.2s ease,
+                  transform 0.1s ease;
+    }
+
+    input::placeholder {
+      color: #6b7280;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: rgba(129,140,248,0.95);
+      background: rgba(15,23,42,1);
+      box-shadow: 0 0 0 1px rgba(129,140,248,0.8);
+      transform: translateY(-1px);
+    }
+
+    select {
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 38px;
+    }
+
+    .btn-login {
+      width: 100%;
+      margin-top: 6px;
+      padding: 12px 16px;
+      border-radius: 999px;
+      border: none;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      color: #f9fafb;
+      box-shadow: 0 14px 32px rgba(79,70,229,0.85);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.2s ease, transform 0.1s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-login:hover {
+      background: linear-gradient(135deg, #4338ca, #4f46e5);
+      transform: translateY(-1px);
+    }
+
+    .btn-login:active {
+      transform: translateY(0);
+      box-shadow: 0 8px 20px rgba(79,70,229,0.75);
+    }
+
+    .signup-link {
+      text-align: center;
+      margin-top: 18px;
+      color: #9ca3af;
+      font-size: 13px;
+    }
+
+    .signup-link a {
+      color: #a5b4fc;
+      font-weight: 600;
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    .signup-link a:hover {
+      color: #c4b5fd;
+    }
+
+    .role-icon {
+      display: inline-block;
+      margin-right: 6px;
+    }
+
+    @media (max-width: 480px) {
+      .login-card {
+        padding: 24px 20px 22px;
+        border-radius: 20px;
+      }
+      .card-icon {
+        width: 70px;
+        height: 70px;
+        font-size: 34px;
+        margin-bottom: 16px;
+      }
+      h2 { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="login-card">
+    <div class="login-inner">
+      <div class="card-icon">🔐</div>
+      <h2>Welcome</h2>
+      <p class="card-subtitle">Login to access EventHub</p>
+
+      <form method="POST" action="{% url 'login_view' %}">
+        {% csrf_token %}
+
+        {% if error %}
+          <div class="error-message">{{ error }}</div>
+        {% endif %}
+
+        <div class="form-group">
+          <label><span class="role-icon">👤</span>Login As</label>
+          <select name="login_type" required>
+            <option value="">-- Select Role --</option>
+            <option value="user">👤 User</option>
+            <option value="admin">👨‍💼 Admin</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" name="username" placeholder="Enter your username" autocomplete="off" required>
+        </div>
+
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" name="password" placeholder="Enter your password" autocomplete="off" required>
+        </div>
+
+        <button type="submit" class="btn-login">
+          <span>🔓</span>
+          <span>Login</span>
+        </button>
+                <div style="text-align:center; margin-top:12px; font-size:13px;">
+          <a href="{% url 'forgot_password' %}"
+             style="color:#a5b4fc; font-weight:600; text-decoration:none;">
+            Forgot Password?
+          </a>
+        </div>
+        <div class="signup-link">
+          Don't have an account?
+          <a href="{% url 'signup' %}">Sign Up</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</body>
+</html>
